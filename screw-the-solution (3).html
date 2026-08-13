@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screw the Solution</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Baloo+2:wght@600;700;800&display=swap');
+
+:root{
+  --graphite:#1B1D1F;
+  --panel:#242729;
+  --panel-2:#2E3234;
+  --parchment:#F3EEE4;
+  --parchment-dim:#E7DFCE;
+  --orange:#FF6A13;
+  --brass:#E8A94C;
+  --ink:#1B1D1F;
+  --green:#5B9279;
+  --steelblue:#575F66;
+  --danger:#C15B4A;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%; margin:0;}
+body{
+  background:#0e0f10;
+  font-family:'IBM Plex Sans', sans-serif;
+  display:flex; align-items:center; justify-content:center;
+  min-height:100vh; padding:24px 8px;
+}
+
+.phone{
+  width:390px; max-width:100%;
+  height:800px;
+  background:var(--graphite);
+  border-radius:34px;
+  border:6px solid #0a0a0b;
+  box-shadow:0 30px 60px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.03);
+  display:flex; flex-direction:column;
+  overflow:hidden;
+  position:relative;
+  color:var(--parchment);
+}
+
+/* status bar */
+.statusbar{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 22px 4px; font-size:12px; font-family:'IBM Plex Mono',monospace;
+  color:var(--parchment-dim); letter-spacing:.5px; flex-shrink:0;
+}
+
+/* header */
+.appheader{
+  padding:6px 20px 16px;
+  background-image: radial-gradient(var(--panel-2) 1px, transparent 1px);
+  background-size: 14px 14px;
+  background-position: -4px -4px;
+  border-bottom:1px solid #000;
+  flex-shrink:0;
+}
+.appheader h1{
+  font-family:'Oswald', sans-serif;
+  font-weight:700;
+  font-size:22px;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  margin:0;
+  color:var(--parchment);
+}
+.appheader h1 span{color:var(--orange);}
+.appheader .tag{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  color:var(--brass);
+  margin-top:2px;
+}
+
+/* views */
+.view{
+  flex:1;
+  overflow-y:auto;
+  display:none;
+  flex-direction:column;
+}
+.view.active{display:flex;}
+
+/* ---------- CAMERA VIEW ---------- */
+.cam-wrap{padding:18px 20px 20px; display:flex; flex-direction:column; gap:16px; flex:1;}
+
+.dropzone{
+  border:2px dashed var(--steelblue);
+  border-radius:14px;
+  background-image: radial-gradient(var(--panel-2) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+  min-height:220px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px;
+  text-align:center;
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+}
+.dropzone img{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  border-radius:12px;
+}
+.dropzone .hint-icon{font-size:34px; opacity:.7;}
+.dropzone .hint-text{
+  font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--parchment-dim);
+  text-transform:uppercase; letter-spacing:1px; max-width:220px;
+}
+
+.btn{
+  font-family:'IBM Plex Sans', sans-serif;
+  font-weight:600;
+  font-size:14px;
+  border-radius:10px;
+  border:none;
+  padding:13px 18px;
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform .08s ease, opacity .15s ease;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--orange); color:#1B1D1F;}
+.btn-outline{background:transparent; color:var(--parchment); border:1.5px solid var(--steelblue);}
+.btn-ghost{background:transparent; color:var(--brass); border:none; text-decoration:underline; font-size:12.5px; padding:4px;}
+.btn[disabled]{opacity:.5; cursor:not-allowed;}
+
+.status-line{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:12px; color:var(--brass);
+  display:flex; align-items:center; gap:8px;
+  min-height:16px;
+}
+.dot-pulse{width:6px;height:6px;border-radius:50%;background:var(--brass); animation:pulse 1.1s infinite ease-in-out;}
+@keyframes pulse{0%,100%{opacity:.25;}50%{opacity:1;}}
+
+/* spec tag */
+.spec-tag{
+  background:var(--parchment);
+  color:var(--ink);
+  border-radius:6px;
+  position:relative;
+  padding:22px 18px 18px 34px;
+  box-shadow:0 10px 24px rgba(0,0,0,.35);
+  transform:rotate(-1deg);
+}
+.spec-tag::before{
+  content:"";
+  position:absolute; left:14px; top:22px;
+  width:14px; height:14px; border-radius:50%;
+  background:var(--graphite);
+  box-shadow:0 0 0 3px var(--parchment);
+}
+.spec-tag::after{
+  content:"";
+  position:absolute; left:22px; top:22px; bottom:18px; width:1px;
+  border-left:1.5px dashed #C9BFA7;
+}
+.spec-tag .eyebrow{
+  font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:1.5px;
+  text-transform:uppercase; color:var(--steelblue);
+}
+.spec-tag h2{
+  font-family:'Oswald', sans-serif; font-weight:700; font-size:26px;
+  margin:2px 0 10px; text-transform:uppercase; letter-spacing:.3px;
+}
+.spec-row{
+  display:flex; justify-content:space-between; align-items:baseline;
+  border-top:1px solid #DCD2B9; padding:7px 0;
+  font-size:13px;
+}
+.spec-row .k{color:var(--steelblue); font-weight:500;}
+.spec-row .v{font-family:'IBM Plex Mono', monospace; font-weight:500; text-align:right;}
+.confidence-badge{
+  display:inline-block; padding:2px 8px; border-radius:20px;
+  font-family:'IBM Plex Mono', monospace; font-size:10.5px; font-weight:500;
+  color:#fff;
+}
+.conf-high{background:var(--green);}
+.conf-medium{background:var(--brass); color:var(--ink);}
+.conf-low{background:var(--danger);}
+.spec-tip{
+  margin-top:12px; padding-top:10px; border-top:1px solid #DCD2B9;
+  font-size:13px; line-height:1.45;
+}
+.spec-tip b{font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:1px; text-transform:uppercase; display:block; margin-bottom:3px; color:var(--orange);}
+
+/* ---------- CHAT VIEW ---------- */
+.chat-header{
+  padding:14px 20px 10px; border-bottom:1px solid var(--panel-2); flex-shrink:0;
+  display:flex; align-items:center; gap:10px;
+}
+.chat-avatar{width:34px;height:34px;border-radius:8px;background:var(--panel-2); display:flex;align-items:center;justify-content:center;font-size:17px;}
+.chat-header .name{font-family:'Oswald',sans-serif; font-weight:600; font-size:15px; letter-spacing:.3px;}
+.chat-header .sub{font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--green);}
+
+.chat-log{flex:1; overflow-y:auto; padding:16px 16px 8px; display:flex; flex-direction:column; gap:10px;}
+.bubble{
+  max-width:78%;
+  padding:10px 13px;
+  border-radius:14px;
+  font-size:13.5px;
+  line-height:1.45;
+}
+.bubble.user{align-self:flex-end; background:var(--orange); color:#1B1D1F; border-bottom-right-radius:4px;}
+.bubble.bot{align-self:flex-start; background:var(--panel-2); color:var(--parchment); border-bottom-left-radius:4px;}
+.bubble.typing{font-family:'IBM Plex Mono', monospace; color:var(--brass); font-size:12px;}
+
+.chat-input-row{
+  display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--panel-2); flex-shrink:0;
+  background:var(--graphite);
+}
+.chat-input-row input{
+  flex:1; background:var(--panel); border:1px solid var(--steelblue); border-radius:20px;
+  padding:10px 15px; color:var(--parchment); font-family:'IBM Plex Sans', sans-serif; font-size:13.5px; outline:none;
+}
+.chat-input-row input:focus{border-color:var(--orange);}
+.send-btn{
+  width:40px; height:40px; border-radius:50%; background:var(--orange); border:none; color:var(--ink);
+  font-size:16px; cursor:pointer; flex-shrink:0; display:flex;align-items:center;justify-content:center;
+}
+.send-btn[disabled]{opacity:.4;}
+
+/* ---------- PROFILE VIEW ---------- */
+.profile-wrap{padding:24px 20px; display:flex; flex-direction:column; gap:20px;}
+.avatar-picker{display:flex; flex-direction:column; align-items:center; gap:10px;}
+.avatar-big{
+  width:78px; height:78px; border-radius:20px; background:var(--panel-2);
+  display:flex; align-items:center; justify-content:center; font-size:38px; cursor:pointer;
+  border:2px solid var(--steelblue);
+}
+.avatar-hint{font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--steelblue); letter-spacing:.5px;}
+
+.field-label{font-family:'IBM Plex Mono', monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:1.2px; color:var(--brass); margin-bottom:6px; display:block;}
+.name-input{
+  width:100%; background:var(--panel); border:1px solid var(--steelblue); border-radius:10px;
+  padding:11px 13px; color:var(--parchment); font-family:'Oswald', sans-serif; font-size:16px; outline:none;
+}
+.name-input:focus{border-color:var(--orange);}
+.select-input{
+  appearance:none; -webkit-appearance:none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--brass) 50%), linear-gradient(135deg, var(--brass) 50%, transparent 50%);
+  background-position: calc(100% - 18px) center, calc(100% - 13px) center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  cursor:pointer;
+}
+.select-input option{background:var(--panel); color:var(--parchment);}
+
+.stats-row{display:flex; gap:10px;}
+.stat-card{flex:1; background:var(--panel); border-radius:12px; padding:14px; text-align:center;}
+.stat-card .num{font-family:'Oswald', sans-serif; font-size:26px; font-weight:700; color:var(--orange);}
+.stat-card .lbl{font-family:'IBM Plex Mono', monospace; font-size:9.5px; color:var(--parchment-dim); text-transform:uppercase; letter-spacing:.8px; margin-top:2px;}
+.stat-card-wide .num{color:var(--brass);}
+
+.history-list{display:flex; flex-direction:column; gap:8px; max-height:230px; overflow-y:auto;}
+.hist-item{
+  background:var(--panel); border-radius:10px; padding:10px 13px;
+  display:flex; justify-content:space-between; align-items:center; font-size:12.5px;
+}
+.hist-item .h-main{font-weight:600;}
+.hist-item .h-sub{font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--parchment-dim);}
+.empty-note{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--steelblue); text-align:center; padding:14px 0;}
+
+/* tab bar */
+.tabbar{
+  display:flex; border-top:1px solid var(--panel-2); background:var(--graphite); flex-shrink:0;
+  padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px);
+}
+.tab-btn{
+  flex:1; background:none; border:none; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:8px 4px; color:var(--steelblue);
+  font-family:'IBM Plex Mono', monospace; font-size:9.5px; text-transform:uppercase; letter-spacing:.6px;
+}
+.tab-btn .ic{font-size:18px;}
+.tab-btn.active{color:var(--orange);}
+
+#fileInput{display:none;}
+
+/* ---------- LOADING SCREEN ---------- */
+.loading-screen{
+  position:absolute; inset:0; z-index:80;
+  background:var(--parchment);
+  background-image: radial-gradient(#E3D9BE 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:12px; padding:28px 24px 34px;
+  border-radius:28px;
+  transition:opacity .5s ease, visibility .5s ease;
+}
+.loading-screen.hidden{opacity:0; visibility:hidden; pointer-events:none;}
+.loading-art{width:200px;}
+.loading-art svg{width:100%; height:auto; display:block; filter:drop-shadow(0 8px 10px rgba(0,0,0,.15));}
+
+.loading-wordmark{text-align:center; margin-top:-6px;}
+.lw-title{
+  font-family:'Baloo 2', sans-serif; font-weight:700; font-size:25px;
+  color:var(--ink); letter-spacing:.3px; line-height:1.05;
+}
+.lw-title span{color:var(--orange);}
+.lw-tagline{
+  font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--steelblue);
+  text-transform:uppercase; letter-spacing:1.8px; margin-top:4px;
+}
+
+.loading-tools-row{
+  display:flex; align-items:center; gap:12px;
+  background:var(--ink); padding:9px 20px; border-radius:30px;
+  border:3px solid var(--ink);
+}
+.loading-tools-row span{font-size:19px; display:inline-block; line-height:1;}
+.loading-tools-row span:nth-child(even){transform:scaleX(-1);}
+
+.loading-progress{display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:6px;}
+.loading-bar{width:170px; height:9px; background:#E3D9BE; border-radius:6px; overflow:hidden; border:2px solid var(--ink);}
+.loading-bar-fill{height:100%; width:0%; background:var(--orange); transition:width .15s linear;}
+.loading-status-text{font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--steelblue); text-align:center;}
+.loading-skip{
+  background:none; border:none; margin-top:2px;
+  font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--steelblue);
+  text-decoration:underline; letter-spacing:.5px; cursor:pointer;
+}
+
+/* ---------- LIVE CAMERA VIEWFINDER ---------- */
+.camera-overlay{
+  position:absolute; inset:0; z-index:70;
+  background:#000;
+  display:none; flex-direction:column;
+  border-radius:28px; overflow:hidden;
+}
+.camera-overlay.active{display:flex;}
+.camera-overlay video{
+  flex:1; width:100%; object-fit:cover; background:#000;
+}
+.camera-topbar{
+  position:absolute; top:0; left:0; right:0;
+  display:flex; justify-content:space-between; padding:16px 16px 0;
+}
+.cam-icon-btn{
+  width:38px; height:38px; border-radius:50%;
+  background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.25);
+  color:#fff; font-size:16px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+.camera-bottombar{
+  position:absolute; bottom:0; left:0; right:0;
+  display:flex; justify-content:center; padding:22px 0 30px;
+  background:linear-gradient(transparent, rgba(0,0,0,.5));
+}
+.shutter-btn{
+  width:66px; height:66px; border-radius:50%;
+  background:#fff; border:4px solid var(--orange);
+  cursor:pointer;
+}
+.shutter-btn:active{transform:scale(.93);}
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-art">
+      <svg viewBox="0 0 320 380" xmlns="http://www.w3.org/2000/svg">
+        <!-- idea glow rays -->
+        <g stroke="#1B1D1F" stroke-width="5" stroke-linecap="round">
+          <line x1="160" y1="28" x2="160" y2="10"/>
+          <line x1="128" y1="38" x2="112" y2="24"/>
+          <line x1="192" y1="38" x2="208" y2="24"/>
+          <line x1="116" y1="72" x2="96" y2="70"/>
+          <line x1="204" y1="72" x2="224" y2="70"/>
+        </g>
+
+        <!-- lightbulb -->
+        <circle cx="160" cy="82" r="34" fill="#F4C77A" stroke="#1B1D1F" stroke-width="5"/>
+        <path d="M148 100 Q160 112 172 100" fill="none" stroke="#1B1D1F" stroke-width="4" stroke-linecap="round"/>
+        <rect x="144" y="110" width="32" height="20" rx="4" fill="#AEB4B9" stroke="#1B1D1F" stroke-width="4"/>
+        <line x1="144" y1="117" x2="176" y2="117" stroke="#1B1D1F" stroke-width="3"/>
+        <line x1="144" y1="123" x2="176" y2="123" stroke="#1B1D1F" stroke-width="3"/>
+        <rect x="153" y="130" width="14" height="8" rx="2" fill="#1B1D1F"/>
+
+        <!-- screwdriver crossing the bulb -->
+        <g transform="rotate(-30 160 85)">
+          <rect x="150" y="80" width="120" height="11" rx="5" fill="#C9CDD1" stroke="#1B1D1F" stroke-width="4"/>
+          <path d="M270 80 L284 85.5 L270 91 Z" fill="#8A8F94" stroke="#1B1D1F" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="96" y="72" width="58" height="27" rx="12" fill="#FF6A13" stroke="#1B1D1F" stroke-width="4"/>
+        </g>
+
+        <!-- workbench top -->
+        <polygon points="40,190 270,168 296,202 62,228" fill="#D9A15C" stroke="#1B1D1F" stroke-width="5" stroke-linejoin="round"/>
+
+        <!-- corner screw heads holding the bench together -->
+        <g stroke="#1B1D1F" stroke-width="3">
+          <circle cx="40" cy="190" r="7" fill="#AEB4B9"/><line x1="34" y1="190" x2="46" y2="190"/>
+          <circle cx="270" cy="168" r="7" fill="#AEB4B9"/><line x1="264" y1="168" x2="276" y2="168"/>
+          <circle cx="296" cy="202" r="7" fill="#AEB4B9"/><line x1="290" y1="202" x2="302" y2="202"/>
+          <circle cx="62" cy="228" r="7" fill="#AEB4B9"/><line x1="56" y1="228" x2="68" y2="228"/>
+        </g>
+
+        <!-- legs -->
+        <rect x="52" y="210" width="13" height="150" fill="#A9713A" stroke="#1B1D1F" stroke-width="4"/>
+        <rect x="286" y="188" width="13" height="150" fill="#A9713A" stroke="#1B1D1F" stroke-width="4"/>
+
+        <!-- cross brace -->
+        <g stroke="#1B1D1F" stroke-width="3" stroke-linecap="round">
+          <line x1="66" y1="270" x2="98" y2="300"/>
+          <line x1="66" y1="300" x2="98" y2="270"/>
+        </g>
+
+        <!-- scattered screws on the bench -->
+        <g stroke="#1B1D1F" stroke-width="3" stroke-linecap="round">
+          <g transform="translate(120,195) rotate(20)">
+            <rect x="-3" y="0" width="6" height="22" fill="#9AA0A5"/>
+            <circle cx="0" cy="0" r="6" fill="#AEB4B9"/>
+            <line x1="-3" y1="0" x2="3" y2="0"/>
+          </g>
+          <g transform="translate(170,183) rotate(-15)">
+            <rect x="-3" y="0" width="6" height="22" fill="#9AA0A5"/>
+            <circle cx="0" cy="0" r="6" fill="#AEB4B9"/>
+            <line x1="-3" y1="0" x2="3" y2="0"/>
+          </g>
+        </g>
+
+        <!-- mini screwdriver driving a screw home -->
+        <g transform="translate(205,195) rotate(-10)">
+          <rect x="0" y="0" width="34" height="8" rx="4" fill="#C9CDD1" stroke="#1B1D1F" stroke-width="3"/>
+          <rect x="30" y="-3" width="16" height="14" rx="6" fill="#FF6A13" stroke="#1B1D1F" stroke-width="3"/>
+        </g>
+        <path d="M175 198 L188 198 M184 194 L188 198 L184 202" fill="none" stroke="#1B1D1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="loading-wordmark">
+      <div class="lw-title">Screw the <span>Solution</span></div>
+      <div class="lw-tagline">an idea, a bench, a fix</div>
+    </div>
+
+    <div class="loading-tools-row">
+      <span>🪛</span><span>🪛</span><span>🪛</span><span>🪛</span>
+    </div>
+
+    <div class="loading-progress">
+      <div class="loading-bar"><div class="loading-bar-fill" id="loadingBarFill"></div></div>
+      <div class="loading-status-text" id="loadingStatusText">Sharpening the bits…</div>
+      <button class="loading-skip" id="btnSkipLoading">tap to skip</button>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span id="clock">9:41</span>
+    <span>●●●●●  📶  🔋</span>
+  </div>
+
+  <div class="appheader">
+    <h1>Screw the <span>Solution</span></h1>
+    <div class="tag">Point. Shoot. Drive it home.</div>
+  </div>
+
+  <!-- CAMERA VIEW -->
+  <div class="view active" id="view-camera">
+    <div class="cam-wrap">
+      <div class="dropzone" id="dropzone">
+        <div id="dropzoneEmpty">
+          <div class="hint-icon">🔩</div>
+          <div class="hint-text">No screw scanned yet — line one up in good light and take a photo</div>
+        </div>
+        <img id="previewImg" style="display:none;">
+      </div>
+
+      <input type="file" id="fileInput" accept="image/*" capture="environment">
+
+      <div id="camButtons" style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-primary" id="btnCapture">📷 Take a Photo</button>
+        <button class="btn-ghost" id="btnUploadInstead" style="align-self:center;">or upload a photo instead</button>
+      </div>
+
+      <div id="identifyRow" style="display:none; flex-direction:column; gap:10px;">
+        <button class="btn btn-primary" id="btnIdentify">🪛 Identify Screwdriver</button>
+        <button class="btn btn-outline" id="btnRetake">Retake Photo</button>
+      </div>
+
+      <div class="status-line" id="statusLine" style="display:none;">
+        <span class="dot-pulse"></span> <span id="statusText">Reading the drive head…</span>
+      </div>
+
+      <div id="resultWrap"></div>
+    </div>
+  </div>
+
+  <!-- CHAT VIEW -->
+  <div class="view" id="view-chat">
+    <div class="chat-header">
+      <div class="chat-avatar">⚡</div>
+      <div>
+        <div class="name">bolt.ai</div>
+        <div class="sub">● your tool sidekick</div>
+      </div>
+    </div>
+    <div class="chat-log" id="chatLog">
+      <div class="bubble bot">Hey — I'm bolt.ai. Ask me about stripped screws, torque settings, which bit fits what, or anything else in the shop. What are you working on?</div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Ask about a screw, tool, or fix…">
+      <button class="send-btn" id="btnSend">➤</button>
+    </div>
+  </div>
+
+  <!-- PROFILE VIEW -->
+  <div class="view" id="view-profile">
+    <div class="profile-wrap">
+      <div class="avatar-picker">
+        <div class="avatar-big" id="avatarBig">🔧</div>
+        <div class="avatar-hint">tap the icon to change it</div>
+      </div>
+
+      <div>
+        <label class="field-label">Name</label>
+        <input type="text" class="name-input" id="nameInput" placeholder="Add your name">
+      </div>
+
+      <div>
+        <label class="field-label">Location</label>
+        <input type="text" class="name-input" id="locationInput" placeholder="City, State">
+      </div>
+
+      <div>
+        <label class="field-label">Favorite Screwdriver</label>
+        <select class="name-input select-input" id="favoriteDriverSelect">
+          <option value="">Pick your go-to</option>
+          <option value="Phillips">Phillips</option>
+          <option value="Flathead">Flathead</option>
+          <option value="Torx">Torx</option>
+          <option value="Hex / Allen">Hex / Allen</option>
+          <option value="Robertson (Square)">Robertson (Square)</option>
+          <option value="Pozidriv">Pozidriv</option>
+          <option value="Security / Tamper-proof">Security / Tamper-proof</option>
+        </select>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="num" id="statScans">0</div>
+          <div class="lbl">Screws Scanned</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statFav">—</div>
+          <div class="lbl">Most Common Drive</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card stat-card-wide">
+          <div class="num" id="statLocation" style="font-size:16px;">—</div>
+          <div class="lbl">Based In</div>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Scan History</label>
+        <div class="history-list" id="historyList">
+          <div class="empty-note">Your scanned screws will show up here</div>
+        </div>
+      </div>
+
+      <button class="btn-ghost" id="btnClearHistory" style="align-self:flex-start;">Clear history</button>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tabbar">
+    <button class="tab-btn active" data-view="camera"><span class="ic">📷</span>Scan</button>
+    <button class="tab-btn" data-view="chat"><span class="ic">💬</span>Ask</button>
+    <button class="tab-btn" data-view="profile"><span class="ic">🧰</span>Profile</button>
+  </div>
+
+  <!-- LIVE CAMERA VIEWFINDER -->
+  <div class="camera-overlay" id="cameraOverlay">
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <canvas id="cameraCanvas" style="display:none;"></canvas>
+    <div class="camera-topbar">
+      <button class="cam-icon-btn" id="btnCameraClose">✕</button>
+      <button class="cam-icon-btn" id="btnCameraSwitch">🔄</button>
+    </div>
+    <div class="camera-bottombar">
+      <button class="shutter-btn" id="btnShutter" aria-label="Take photo"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const AVATARS = ["🔧","🔩","🪛","🛠️","🧰","🔨"];
+
+let profile = { name:"", avatar:"🔧", location:"", favoriteDriver:"", scans:0, history:[] };
+
+function buildUserContext(){
+  const bits = [];
+  if(profile.name) bits.push(`Their name is ${profile.name} — you can use it occasionally, not every message.`);
+  if(profile.location) bits.push(`They're based in ${profile.location} — if it's genuinely relevant (e.g. rust from coastal salt air, humidity, cold-weather metal), you can factor that in, but don't force it.`);
+  if(profile.favoriteDriver) bits.push(`Their favorite/go-to screwdriver type is ${profile.favoriteDriver}.`);
+  if(bits.length === 0) return '';
+  return `User context for personalization: ${bits.join(' ')}\n\n`;
+}
+let chatMessages = []; // {role, content}
+let currentImageBase64 = null;
+let currentImageMedia = "image/jpeg";
+
+// ---------- storage ----------
+async function loadProfile(){
+  try{
+    const res = await window.storage.get('stts-profile', false);
+    if(res && res.value){ profile = JSON.parse(res.value); }
+  }catch(e){ /* no saved profile yet */ }
+  renderProfile();
+}
+async function saveProfile(){
+  try{ await window.storage.set('stts-profile', JSON.stringify(profile), false); }
+  catch(e){ console.error('save failed', e); }
+}
+
+// ---------- nav ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+  });
+});
+
+// ---------- clock ----------
+function updateClock(){
+  const d = new Date();
+  let h = d.getHours(), m = d.getMinutes();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12; if(h===0) h = 12;
+  document.getElementById('clock').textContent = h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+}
+updateClock(); setInterval(updateClock, 30000);
+
+// ---------- camera view ----------
+const fileInput = document.getElementById('fileInput');
+const previewImg = document.getElementById('previewImg');
+const dropzoneEmpty = document.getElementById('dropzoneEmpty');
+const camButtons = document.getElementById('camButtons');
+const identifyRow = document.getElementById('identifyRow');
+const statusLine = document.getElementById('statusLine');
+const statusText = document.getElementById('statusText');
+const resultWrap = document.getElementById('resultWrap');
+
+document.getElementById('btnCapture').addEventListener('click', openCamera);
+document.getElementById('btnUploadInstead').addEventListener('click', ()=> fileInput.click());
+document.getElementById('btnRetake').addEventListener('click', resetCamera);
+
+function showCapturedImage(dataUrl){
+  previewImg.src = dataUrl;
+  previewImg.style.display = 'block';
+  dropzoneEmpty.style.display = 'none';
+  camButtons.style.display = 'none';
+  identifyRow.style.display = 'flex';
+  resultWrap.innerHTML = '';
+}
+
+fileInput.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  currentImageMedia = file.type || 'image/jpeg';
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    currentImageBase64 = reader.result.split(',')[1];
+    showCapturedImage(reader.result);
+  };
+  reader.readAsDataURL(file);
+});
+
+function resetCamera(){
+  currentImageBase64 = null;
+  fileInput.value = '';
+  previewImg.style.display = 'none';
+  dropzoneEmpty.style.display = 'flex';
+  camButtons.style.display = 'flex';
+  identifyRow.style.display = 'none';
+  statusLine.style.display = 'none';
+  resultWrap.innerHTML = '';
+}
+
+// ---------- live camera viewfinder ----------
+const cameraOverlay = document.getElementById('cameraOverlay');
+const cameraVideo = document.getElementById('cameraVideo');
+const cameraCanvas = document.getElementById('cameraCanvas');
+let mediaStream = null;
+let currentFacing = 'environment';
+
+async function openCamera(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    // no camera API available (e.g. non-secure context) — fall back to native picker
+    fileInput.click();
+    return;
+  }
+  try{
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode: currentFacing },
+      audio:false
+    });
+    cameraVideo.srcObject = mediaStream;
+    cameraOverlay.classList.add('active');
+  }catch(err){
+    console.warn('Camera unavailable, falling back to file picker:', err);
+    fileInput.click();
+  }
+}
+
+function closeCamera(){
+  if(mediaStream){
+    mediaStream.getTracks().forEach(t=>t.stop());
+    mediaStream = null;
+  }
+  cameraOverlay.classList.remove('active');
+}
+
+document.getElementById('btnCameraClose').addEventListener('click', closeCamera);
+
+document.getElementById('btnCameraSwitch').addEventListener('click', async ()=>{
+  currentFacing = (currentFacing === 'environment') ? 'user' : 'environment';
+  if(mediaStream){ mediaStream.getTracks().forEach(t=>t.stop()); }
+  try{
+    mediaStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode: currentFacing }, audio:false });
+    cameraVideo.srcObject = mediaStream;
+  }catch(err){
+    console.warn('Could not switch camera:', err);
+  }
+});
+
+document.getElementById('btnShutter').addEventListener('click', ()=>{
+  const w = cameraVideo.videoWidth, h = cameraVideo.videoHeight;
+  if(!w || !h) return;
+  cameraCanvas.width = w;
+  cameraCanvas.height = h;
+  cameraCanvas.getContext('2d').drawImage(cameraVideo, 0, 0, w, h);
+  const dataUrl = cameraCanvas.toDataURL('image/jpeg', 0.9);
+  currentImageBase64 = dataUrl.split(',')[1];
+  currentImageMedia = 'image/jpeg';
+  showCapturedImage(dataUrl);
+  closeCamera();
+});
+
+document.getElementById('btnIdentify').addEventListener('click', identifyScrew);
+
+async function identifyScrew(){
+  if(!currentImageBase64) return;
+  statusLine.style.display = 'flex';
+  statusText.textContent = 'Reading the drive head…';
+  resultWrap.innerHTML = '';
+  document.getElementById('btnIdentify').disabled = true;
+
+  const systemPrompt = `You are an expert hardware and tool assistant embedded in a mobile app called "Screw the Solution". A user has photographed a screw or fastener. Look closely at the drive head (the shape cut into the top) and any visible thread or head details.
+
+Identify:
+- driveType: one of "Phillips", "Flathead", "Torx", "Hex / Allen", "Robertson (Square)", "Pozidriv", "Security / Tamper-proof", or "Unclear" if you truly cannot tell.
+- size: your best estimate of the size/number (e.g. "#2 Phillips", "M4", "T15", "3/16 in hex"). If unsure, give a reasonable range or say "Estimate only".
+- recommendedBit: the exact screwdriver or bit to grab (e.g. "#2 Phillips screwdriver" or "T15 Torx bit").
+- confidence: "High", "Medium", or "Low" based on image clarity.
+- tip: one short, specific, personalized tip based on what you actually see in this photo (condition, material, rust, stripping, screw length, surrounding surface, etc). Keep it to one sentence.
+- note: a short honest caveat if the photo is blurry, dark, or ambiguous — otherwise an empty string.
+
+Respond with ONLY raw JSON, no markdown fences, no commentary, in exactly this shape:
+{"driveType":"...","size":"...","recommendedBit":"...","confidence":"...","tip":"...","note":"..."}`;
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{
+          role: "user",
+          content: [
+            { type: "image", source: { type: "base64", media_type: currentImageMedia, data: currentImageBase64 } },
+            { type: "text", text: buildUserContext() + "Identify this screw and the matching screwdriver." }
+          ]
+        }]
+      })
+    });
+    const data = await response.json();
+    const raw = (data.content || []).map(b=>b.text || '').join('').trim();
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+    renderResult(result);
+    recordScan(result);
+  }catch(err){
+    console.error(err);
+    resultWrap.innerHTML = `<div class="status-line" style="color:var(--danger);">Couldn't read that one — try a clearer, well-lit photo straight on over the screw head.</div>`;
+  }finally{
+    statusLine.style.display = 'none';
+    document.getElementById('btnIdentify').disabled = false;
+  }
+}
+
+function confidenceClass(conf){
+  const c = (conf||'').toLowerCase();
+  if(c.startsWith('high')) return 'conf-high';
+  if(c.startsWith('low')) return 'conf-low';
+  return 'conf-medium';
+}
+
+function renderResult(r){
+  resultWrap.innerHTML = `
+    <div class="spec-tag">
+      <div class="eyebrow">Match Found</div>
+      <h2>${escapeHtml(r.driveType || 'Unclear')}</h2>
+      <div class="spec-row"><span class="k">Size</span><span class="v">${escapeHtml(r.size || '—')}</span></div>
+      <div class="spec-row"><span class="k">Grab</span><span class="v">${escapeHtml(r.recommendedBit || '—')}</span></div>
+      <div class="spec-row"><span class="k">Confidence</span><span class="confidence-badge ${confidenceClass(r.confidence)}">${escapeHtml(r.confidence || 'Medium')}</span></div>
+      <div class="spec-tip">
+        <b>Tip for this one</b>
+        ${escapeHtml(r.tip || '')}
+      </div>
+      ${r.note ? `<div class="spec-tip"><b>Heads up</b>${escapeHtml(r.note)}</div>` : ''}
+    </div>
+  `;
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function recordScan(r){
+  profile.scans = (profile.scans||0) + 1;
+  profile.history = profile.history || [];
+  profile.history.unshift({
+    driveType: r.driveType || 'Unclear',
+    size: r.size || '',
+    ts: Date.now()
+  });
+  profile.history = profile.history.slice(0, 20);
+  saveProfile();
+  renderProfile();
+}
+
+// ---------- chat view ----------
+const chatLog = document.getElementById('chatLog');
+const chatInput = document.getElementById('chatInput');
+const btnSend = document.getElementById('btnSend');
+
+chatMessages.push({role:"assistant", content:"Hey — I'm bolt.ai. Ask me about stripped screws, torque settings, which bit fits what, or anything else in the shop. What are you working on?"});
+
+btnSend.addEventListener('click', sendChat);
+chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') sendChat(); });
+
+function addBubble(role, text){
+  const div = document.createElement('div');
+  div.className = 'bubble ' + (role==='user' ? 'user' : 'bot');
+  div.textContent = text;
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return div;
+}
+
+async function sendChat(){
+  const text = chatInput.value.trim();
+  if(!text) return;
+  chatInput.value = '';
+  addBubble('user', text);
+  chatMessages.push({role:'user', content:text});
+  btnSend.disabled = true;
+
+  const typing = document.createElement('div');
+  typing.className = 'bubble bot typing';
+  typing.textContent = 'bolt.ai is thinking…';
+  chatLog.appendChild(typing);
+  chatLog.scrollTop = chatLog.scrollHeight;
+
+  const systemPrompt = `You are bolt.ai, the in-app AI assistant for "Screw the Solution", an app that identifies screws from photos and recommends the right screwdriver or bit. You help with fasteners, screwdrivers, torque, stripped screws, drive types, and general DIY/home-repair questions. Keep replies short — 2 to 4 sentences, practical, plain language, dry workshop wit welcome but not overdone. If asked something unrelated to tools or repair, answer briefly and steer back toward what you're actually good at.
+
+${buildUserContext()}`;
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: chatMessages.map(m=>({role:m.role, content:m.content}))
+      })
+    });
+    const data = await response.json();
+    const reply = (data.content || []).map(b=>b.text || '').join('').trim() || "Hm, lost that thought — ask me again?";
+    typing.remove();
+    addBubble('bot', reply);
+    chatMessages.push({role:'assistant', content:reply});
+  }catch(err){
+    console.error(err);
+    typing.remove();
+    addBubble('bot', "Dropped the tool bag on that one — mind trying again?");
+  }finally{
+    btnSend.disabled = false;
+  }
+}
+
+// ---------- profile view ----------
+const avatarBig = document.getElementById('avatarBig');
+const nameInput = document.getElementById('nameInput');
+const locationInput = document.getElementById('locationInput');
+const favoriteDriverSelect = document.getElementById('favoriteDriverSelect');
+
+avatarBig.addEventListener('click', ()=>{
+  const idx = AVATARS.indexOf(profile.avatar);
+  profile.avatar = AVATARS[(idx+1) % AVATARS.length];
+  avatarBig.textContent = profile.avatar;
+  saveProfile();
+});
+
+nameInput.addEventListener('blur', ()=>{
+  profile.name = nameInput.value.trim();
+  saveProfile();
+});
+
+locationInput.addEventListener('blur', ()=>{
+  profile.location = locationInput.value.trim();
+  saveProfile();
+  renderProfile();
+});
+
+favoriteDriverSelect.addEventListener('change', ()=>{
+  profile.favoriteDriver = favoriteDriverSelect.value;
+  saveProfile();
+});
+
+document.getElementById('btnClearHistory').addEventListener('click', ()=>{
+  profile.history = [];
+  profile.scans = 0;
+  saveProfile();
+  renderProfile();
+});
+
+function renderProfile(){
+  avatarBig.textContent = profile.avatar || '🔧';
+  nameInput.value = profile.name || '';
+  locationInput.value = profile.location || '';
+  favoriteDriverSelect.value = profile.favoriteDriver || '';
+  document.getElementById('statScans').textContent = profile.scans || 0;
+  document.getElementById('statLocation').textContent = profile.location || 'Not set';
+
+  let fav = '—';
+  if(profile.history && profile.history.length){
+    const counts = {};
+    profile.history.forEach(h=>{ counts[h.driveType] = (counts[h.driveType]||0) + 1; });
+    fav = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+  }
+  document.getElementById('statFav').textContent = fav;
+
+  const list = document.getElementById('historyList');
+  if(!profile.history || profile.history.length === 0){
+    list.innerHTML = '<div class="empty-note">Your scanned screws will show up here</div>';
+    return;
+  }
+  list.innerHTML = profile.history.map(h=>{
+    const d = new Date(h.ts);
+    const dateStr = d.toLocaleDateString(undefined,{month:'short', day:'numeric'});
+    return `<div class="hist-item">
+      <div>
+        <div class="h-main">${escapeHtml(h.driveType)}</div>
+        <div class="h-sub">${escapeHtml(h.size || '')}</div>
+      </div>
+      <div class="h-sub">${dateStr}</div>
+    </div>`;
+  }).join('');
+}
+
+loadProfile();
+
+// ---------- loading screen ----------
+(function(){
+  const screen = document.getElementById('loadingScreen');
+  const fill = document.getElementById('loadingBarFill');
+  const statusText = document.getElementById('loadingStatusText');
+  const skipBtn = document.getElementById('btnSkipLoading');
+
+  const messages = ["Sharpening the bits…", "Lining up the threads…", "Checking the drive heads…", "Tightening the last screw…"];
+  let msgIdx = 0;
+  const msgInterval = setInterval(()=>{
+    msgIdx = (msgIdx + 1) % messages.length;
+    statusText.textContent = messages[msgIdx];
+  }, 650);
+
+  let progress = 0;
+  const barInterval = setInterval(()=>{
+    progress += Math.random()*14 + 8;
+    if(progress >= 100){
+      progress = 100;
+      fill.style.width = '100%';
+      clearInterval(barInterval);
+      clearInterval(msgInterval);
+      setTimeout(dismiss, 350);
+    }else{
+      fill.style.width = progress + '%';
+    }
+  }, 220);
+
+  function dismiss(){
+    screen.classList.add('hidden');
+  }
+
+  skipBtn.addEventListener('click', ()=>{
+    clearInterval(barInterval);
+    clearInterval(msgInterval);
+    dismiss();
+  });
+})();
+</script>
+</body>
+</html>
